@@ -13,8 +13,18 @@ class  collection{
     explicit collection(std::size_t dimension);     
 
     
-    void add(const VectorRecord& record){ //VectorRecord& passing object by reference
-        records.push_back(record);
+    bool add(const VectorRecord& record){ //VectorRecord& passing object by reference
+        if(record.values.size()==dimension){
+          for(std::size_t i=0; i<records.size();i++){  
+            if(record.id==records[i].id)
+            {
+                return false;
+            }
+        }
+            records.push_back(record);
+            return true;
+    }
+        return false;
     }
 
     const VectorRecord* get(std::uint64_t id) const{ //It means the function returns a pointer to a VectorRecord.
@@ -23,7 +33,15 @@ class  collection{
         }
         return nullptr;
     }
+
+    bool remove(std::uint64_t id){
+        for(std::size_t i=0;i<records.size();i++){
+            if(records[i].id==id){
+                records.erase(records.begin()+i);
+                return true;
+            }
+        }
+        return false;
+    }
 };
-
-
 }
