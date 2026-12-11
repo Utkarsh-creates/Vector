@@ -1,36 +1,30 @@
 # VECTOR
 
-\<div align="center">
+<p align="center">
+  <img src="docs/vector-logo.svg" alt="VECTOR Logo" width="180"/>
+</p>
 
-&#x20; \<!-- VECTOR LOGO — place logo here -->
-
-&#x20; \<!-- \<img src="docs/assets/vector-logo.png" width="180" alt="VECTOR Logo"> -->
-
-**A High-Performance Vector Search Engine**
-
-*Built from scratch in C++*
-
-\</div>
+<p align="center">
+  <strong>A high-performance vector search engine built from scratch in C++.</strong>
+</p>
 
 ---
 
 ## Overview
 
-VECTOR is a C++ vector search engine designed to store high-dimensional embeddings and perform similarity searches. The long-term goal is to build an efficient, persistent and scalable vector database.
+VECTOR is a C++20 vector database project focused on efficient similarity search, indexing, and storage of high-dimensional embeddings.
 
-## Tech Stack
+The goal is to build a vector search engine from first principles, exploring the systems engineering behind modern vector databases.
+
+
+## Technology
 
 - **Language:** C++20
-- **Build System:** CMake
-- **Build Tool:** Ninja
+- **Build system:** CMake
+- **Compiler:** GCC
+- **Build generator:** Ninja
 
-## Building
+## Project Status
 
-```bash
-cmake -S . -B build -G Ninja
-cmake --build build
-```
+Under active development. Core functionality is being implemented incrementally, with an emphasis on understanding, performance, and correctness.
 
----
-
-**VECTOR** — Exploring efficient vector search, one component at a time.
