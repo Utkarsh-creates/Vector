@@ -7,32 +7,6 @@ int main(){
     first.id=101;
     first.values={1.2f,3.2f,3.5f};
     vdb::collection emb(3);
-
-    bool flag=emb.add(first);
-    if(flag==true){
-        std::cout<<"Dimensions matched. Accepted  the value\n";
-    }
-
-    else{
-        std::cout<<"Dimension Mismatch";
-    }
-
-    vdb::VectorRecord sec; //sturct object
-    sec.id=102;
-    sec.values={1.2f,3.2f,3.5f};
-
-    bool fl=emb.add(sec);
-    if(fl==true){
-        std::cout<<"Accepted  the value\n";
-    }
-
-    else{
-        std::cout<<"Rejected";
-    }
-
-
-
-    
     // const vdb::VectorRecord* result= emb.get(101);
     // if(result !=nullptr){
     //     std::cout<<"ID "<<result->id<<'\n';  //result -> id is same as (*result).id same for vectors as well
@@ -49,6 +23,27 @@ int main(){
     // }
     // else{
     //     std::cout<<"Invalid Index";
+    // }
+    // bool flag=emb.add(first);
+    // if(flag==true){
+    //     std::cout<<"Dimensions matched. Accepted  the value\n";
+    // }
+
+    // else{
+    //     std::cout<<"Dimension Mismatch";
+    // }
+
+    // vdb::VectorRecord sec; //sturct object
+    // sec.id=102;
+    // sec.values={1.2f,3.2f,3.5f};
+
+    // bool fl=emb.add(sec);
+    // if(fl==true){
+    //     std::cout<<"Accepted  the value\n";
+    // }
+
+    // else{
+    //     std::cout<<"Rejected";
     // }
     
     return 0;

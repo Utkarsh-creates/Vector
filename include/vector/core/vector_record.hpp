@@ -8,5 +8,10 @@ struct VectorRecord{
     uint64_t id; //unique id 
     std::vector<float> values; //vector embeddings
 };
+
+struct SearchResult {
+    std::uint64_t id;
+    float distance;
+};
 }
 
