@@ -1,12 +1,12 @@
 # VECTOR
 
-<p align="center">
-  <img src="docs/vector-logo.svg" alt="VECTOR Logo" width="500"/>
-</p>
-
-<p align="center">
-  <strong>A high-performance vector search engine built from scratch in C++.</strong>
-</p>
+<table align="center">
+  <tr>
+    <td bgcolor="white">
+      <img src="docs/vector-logo.svg" alt="VECTOR Logo" width="500"/>
+    </td>
+  </tr>
+</table>
 
 ---
 
