@@ -2,8 +2,8 @@
 #include <cstddef>
 #include <vector>
 #include "vector_record.hpp"
-#include "include/math/euclidean.hpp"
-#include "include/math/cosine_similarity.hpp"
+#include "math/euclidean.hpp"
+#include "math/cosine_similarity.hpp"
 namespace vdb {
 class  collection{
     private:

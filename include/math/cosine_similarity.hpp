@@ -2,7 +2,7 @@
 #include "dotproduct.hpp"
 #include <cmath>
 namespace vdb{
-std::optional<float> cossim(const std::vector<float>& vec1, const std::vector<float>& vec2){
+inline std::optional<float> cossim(const std::vector<float>& vec1, const std::vector<float>& vec2){
     std::optional<float> value = dot(vec1,vec2);
     if(value!=std::nullopt){
         float magni1=0;

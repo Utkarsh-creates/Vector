@@ -6,7 +6,7 @@
 
 
 namespace vdb{
-    std::optional<float> euclidean(const std::vector<float>& nums1, const std::vector<float>& nums2){
+    inline std::optional<float> euclidean(const std::vector<float>& nums1, const std::vector<float>& nums2){
         if(nums1.size()==nums2.size()){
             float sum=0;
             for(std::size_t i=0;i<nums1.size();i++){
@@ -19,7 +19,7 @@ namespace vdb{
     }
 
 
-    std::optional<float> squared_euclidean(const std::vector<float>& nums1, const std::vector<float>& nums2){
+    inline std::optional<float> squared_euclidean(const std::vector<float>& nums1, const std::vector<float>& nums2){
         if(nums1.size()==nums2.size()){
             float sum=0;
             for(std::size_t i=0;i<nums1.size();i++){

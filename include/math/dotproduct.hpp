@@ -4,7 +4,7 @@
 #include <optional>
 
 namespace vdb{
-std::optional<float> dot(const std::vector<float>& nums1,const std::vector<float>& nums2){
+inline std::optional<float> dot(const std::vector<float>& nums1,const std::vector<float>& nums2){
     float sum=0.0;  
     if(nums1.size()!=nums2.size()){
         return std::nullopt;
