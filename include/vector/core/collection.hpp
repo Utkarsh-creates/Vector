@@ -87,5 +87,38 @@ namespace vdb
             }
             return std::nullopt;
         }
+
+        // Method Overloading for K-nearest neighbour search
+
+        std::vector<SearchResult> search(const std::vector<float> &nums, int k) const
+        {
+            std::vector<SearchResult> answer(k);
+            SearchResult knn;
+            float value;
+            for (std::size_t i = 0; i < k; i++)
+            {
+                float calc = *euclidean(data[i].values, nums);
+                answer[i].id=data[i].id;
+                answer[i].distance=calc;
+            }
+            // now compare them with each other
+            for (std::size_t i = k; i < data.size(); i++)
+            {
+                float calc = *euclidean(data[i].values, nums);
+                float max = answer[0].distance;
+                std::uint64_t ite=0;
+                for(int j=1;j<k;j++){
+                    if(answer[j].distance>max){
+                        max=answer[j].distance;
+                        ite=j;
+                    }
+                }
+                if(calc<max){
+                    answer[ite].distance=calc;
+                    answer[ite].id=data[i].id;
+                }
+            }
+            return answer;
+        }
     };
 }
