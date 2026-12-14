@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 #include <vector>
+#include <algorithm>
 #include "vector_record.hpp"
 #include "math/euclidean.hpp"
 #include "math/cosine_similarity.hpp"
@@ -88,36 +89,77 @@ namespace vdb
             return std::nullopt;
         }
 
-        // Method Overloading for K-nearest neighbour search
+        // Top-K nearest neighbour search
 
-        std::vector<SearchResult> search(const std::vector<float> &nums, int k) const
+        std::vector<SearchResult> search(const std::vector<float> &nums,std::size_t k) const
         {
+            if (nums.size() != dimension || data.empty() || k == 0)
+                return {};
+
+            if (k > data.size())
+                k = data.size();
+
             std::vector<SearchResult> answer(k);
-            SearchResult knn;
-            float value;
+
+            // Initialise the first K candidates
             for (std::size_t i = 0; i < k; i++)
             {
-                float calc = *euclidean(data[i].values, nums);
-                answer[i].id=data[i].id;
-                answer[i].distance=calc;
+                std::optional<float> result =
+                    euclidean(data[i].values, nums);
+
+                if (!result)
+                    return {};
+
+                answer[i].id = data[i].id;
+                answer[i].distance = *result;
             }
-            // now compare them with each other
-            for (std::size_t i = k; i < data.size(); i++)
+
+            // Process the remaining records
+            for (std::size_t m = k; m < data.size(); m++)
             {
-                float calc = *euclidean(data[i].values, nums);
-                float max = answer[0].distance;
-                std::uint64_t ite=0;
-                for(int j=1;j<k;j++){
-                    if(answer[j].distance>max){
-                        max=answer[j].distance;
-                        ite=j;
+                std::optional<float> result =
+                    euclidean(data[m].values, nums);
+
+                if (!result)
+                    return {};
+
+                float current_distance = *result;
+
+                // Find the worst candidate currently in answer
+                float max_distance = answer[0].distance;
+                std::size_t max_index = 0;
+
+                for (std::size_t j = 1; j < k; j++)
+                {
+                    if (answer[j].distance > max_distance ||
+                        (answer[j].distance == max_distance &&
+                         answer[j].id > answer[max_index].id))
+                    {
+                        max_distance = answer[j].distance;
+                        max_index = j;
                     }
                 }
-                if(calc<max){
-                    answer[ite].distance=calc;
-                    answer[ite].id=data[i].id;
+
+                // Replace the worst candidate if the new one is better
+                if (current_distance < max_distance ||
+                    (current_distance == max_distance &&
+                     data[m].id < answer[max_index].id))
+                {
+                    answer[max_index].id = data[m].id;
+                    answer[max_index].distance = current_distance;
                 }
             }
+
+            // Sort by distance, then by ID
+            std::sort(answer.begin(), answer.end(),
+                      [](const SearchResult &a, const SearchResult &b)
+                      {
+                          if (a.distance == b.distance)
+                              return a.id < b.id;
+
+                          return a.distance < b.distance;
+                      });
+
             return answer;
         }
     };
