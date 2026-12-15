@@ -5,6 +5,7 @@
 #include "vector_record.hpp"
 #include "math/euclidean.hpp"
 #include "math/cosine_similarity.hpp"
+#include <queue>
 namespace vdb
 {
     class collection
@@ -91,7 +92,7 @@ namespace vdb
 
         // Top-K nearest neighbour search
 
-        std::vector<SearchResult> search(const std::vector<float> &nums,std::size_t k) const
+        std::vector<SearchResult> search(const std::vector<float> &nums, std::size_t k) const
         {
             if (nums.size() != dimension || data.empty() || k == 0)
                 return {};
@@ -160,6 +161,50 @@ namespace vdb
                           return a.distance < b.distance;
                       });
 
+            return answer;
+        }
+        // faster search method
+        std::vector<SearchResult> fastsearch(const std::vector<float> &nums, std::size_t k) const
+        {
+            if (nums.size() != dimension || data.empty() || k == 0)
+            {
+                return {};
+            }
+
+            if (k > data.size())
+            {
+                k = data.size();
+            }
+            std::priority_queue<SearchResult, std::vector<SearchResult>, compare> vals;
+            std::vector<SearchResult> answer(k);
+            // Filling first K elements
+            for (std::size_t i = 0; i < k; i++)
+            {
+                std::optional<float> result = euclidean(data[i].values, nums);
+                if(!result){
+                    return {};
+                }
+                vals.push({data[i].id, *result});
+            }
+            for (std::size_t j = k; j < data.size(); j++)
+            {
+                std::optional<float> result = euclidean(data[j].values, nums);
+                if(!result){
+                    return {};
+                }
+                SearchResult candidate{data[j].id, *result};
+                if (candidate.distance < vals.top().distance || (candidate.distance == vals.top().distance && candidate.id < vals.top().id))
+                {
+                    vals.pop();
+                    vals.push(candidate);
+                }
+            }
+            // extarcting the final result
+            for (std::size_t n = k; n > 0; n--)
+            {
+                answer[n - 1] = vals.top();
+                vals.pop();
+            }
             return answer;
         }
     };

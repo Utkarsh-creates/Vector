@@ -16,4 +16,24 @@ namespace vdb
         std::uint64_t id;
         float distance;
     };
+
+    struct compare
+    {
+        bool operator()(const SearchResult &a, const SearchResult &b) const
+        {
+            if (a.distance == b.distance)
+            {
+                return a.id < b.id;
+            }
+            return a.distance < b.distance;
+        }
+
+        enum class MetricType
+        {
+            EUCLIDEAN,
+            SQUARED_EUCLIDEAN,
+            COSINE_SIMILARITY,
+            DOT_PRODUCT
+        };
+    };
 }
