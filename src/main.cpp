@@ -1,3 +1,4 @@
+
 #include <cstdint>
 #include <iostream>
 #include <optional>
@@ -8,130 +9,101 @@
 
 int main()
 {
-    vdb::VectorRecord vols1;
-    vols1.id = 101;
-    vols1.values = {5, 2, 4, 6, 7};
+    vdb::VectorRecord vols1{101, {5, 2, 4, 6, 7}};
+    vdb::VectorRecord vols2{102, {3, 8, 1, 5, 9}};
+    vdb::VectorRecord vols3{103, {6, 4, 7, 2, 8}};
+    vdb::VectorRecord vols4{104, {1, 5, 9, 3, 6}};
+    vdb::VectorRecord vols5{105, {7, 2, 5, 8, 4}};
+    vdb::VectorRecord vols6{205, {2, 5, 8, 4}};
 
-    vdb::VectorRecord vols2;
-    vols2.id = 102;
-    vols2.values = {3, 8, 1, 5, 9};
-
-    vdb::VectorRecord vols3;
-    vols3.id = 103;
-    vols3.values = {6, 4, 7, 2, 8};
-
-    vdb::VectorRecord vols4;
-    vols4.id = 104;
-    vols4.values = {1, 5, 9, 3, 6};
-
-    vdb::VectorRecord vols5;
-    vols5.id = 105;
-    vols5.values = {7, 2, 5, 8, 4};
-
-    vdb::VectorRecord vols6;
-    vols6.id = 205;
-    vols6.values = {2, 5, 8, 4};
-
-    std::vector<vdb::VectorRecord> set = {vols1, vols2, vols3, vols4, vols5, vols6};
+    std::vector<vdb::VectorRecord> set = {
+        vols1, vols2, vols3, vols4, vols5, vols6
+    };
 
     vdb::collection test(5);
+
     // Testing add
-    for (std::size_t i = 0; i < set.size(); i++)
+    for (const auto& record : set)
     {
-        if (test.add(set[i]))
-        {
-            std::cout << "Added Value " << set[i].id << "\n";
-        }
+        if (test.add(record))
+            std::cout << "Added Value " << record.id << "\n";
         else
-        {
-            std::cout << "Recheck Values\n";
-        }
-    }
-    if(test.add(set[1])){
-        std::cout << "Added Value " << set[1].id << "\n";
-    }
-    else{
-        std::cout << "alreay Exist\n";
+            std::cout << "Could not add Value " << record.id << "\n";
     }
 
+    // Testing duplicate insertion
+    if (!test.add(set[1]))
+        std::cout << "Duplicate record rejected\n";
 
-    // Testing Nearest Neighbour euclidian distance
+    // Testing single nearest neighbour
     std::vector<float> test_vector(5, 1);
-    std::optional<vdb::SearchResult> search = test.search(test_vector);
-    std::uint64_t value = 0;
-    if (search != std::nullopt)
-    {
-        value = search->id;
-        std::cout << "The Closest Vector is: " << search->id;
-        std::cout << "\nThe Distance " << search->distance;
 
-        // Testing Search IDs
-        const vdb::VectorRecord *result = test.get(value);
+    std::optional<vdb::SearchResult> search =
+        test.search(test_vector);
+
+    if (search)
+    {
+        std::cout << "\nSingle nearest neighbour:\n";
+        std::cout << "ID: " << search->id << "\n";
+        std::cout << "Distance: " << search->distance << "\n";
+
+        // Testing get
+        const vdb::VectorRecord* result = test.get(search->id);
+
         if (result != nullptr)
         {
-            std::cout << "\nID " << result->id << '\n'; // result -> id is same as (*result).id same for vectors as well
-            for (float value : result->values)
-            {
-                std::cout << value << "\n";
-            }
+            std::cout << "Retrieved ID: " << result->id << "\n";
         }
-        else
+
+        // Testing remove
+        if (test.remove(search->id))
+            std::cout << "Removed nearest vector\n";
+    }
+    else
+    {
+        std::cout << "Single search returned no results\n";
+    }
+
+    // Testing Top-K nearest neighbour search
+    std::vector<float> query(5, 1);
+    std::size_t k = 3;
+
+    std::vector<vdb::SearchResult> top_k =
+        test.search(query, k);
+
+    std::cout << "\nTop-" << k << " nearest neighbours:\n";
+
+    if (!top_k.empty())
+    {
+        for (std::size_t i = 0; i < top_k.size(); i++)
         {
-            std::cout << "Record not found";
-        }
-        bool rem = test.remove(value);
-        if (rem)
-        {
-            std::cout << "Removed Nearest Vector Sucessfully";
-        }
-        else
-        {
-            std::cout << "Vector Not found";
+            std::cout
+                << "Rank: " << i + 1
+                << " | ID: " << top_k[i].id
+                << " | Distance: " << top_k[i].distance
+                << "\n";
         }
     }
     else
     {
-        std::cout << "Check Exception";
+        std::cout << "No results returned\n";
     }
 
+    // Testing removal of remaining records
+    std::cout << "\nRemoving remaining records:\n";
 
-//removing all the v
-    for(std::size_t j=0;j<set.size();j++){
-        bool rem = test.remove(set[j].id);
-        if (rem)
-        {
-            std::cout << "\nRemoved Vector Sucessfully\n";
-        }
-        else
-        {
-            std::cout << "\nVector Not found";
-        }
-    }
-
-
-    // Testing Nearest Neighbour euclidian distance
-    std::vector<float> testvector(5, 1);
-    std::optional<vdb::SearchResult> sear = test.search(testvector);
-    std::uint64_t va = 0;
-    if (sear != std::nullopt)
+    for (const auto& record : set)
     {
-        va = search->id;
-        std::cout << "The Closest Vector is: " << search->id;
-        std::cout << "The Distance " << search->distance;
+        if (test.remove(record.id))
+            std::cout << "Removed ID " << record.id << "\n";
     }
-    else
-    {
-        std::cout << "Check Exception";
-    }
-    
 
+    // Testing search on an empty collection
+    std::vector<vdb::SearchResult> empty_search =
+        test.search(query, 3);
 
+    if (empty_search.empty())
+        std::cout << "\nEmpty collection test passed\n";
 
     return 0;
 }
-
-// VectorRecord record	An actual object
-// VectorRecord& record	Reference to an object
-// VectorRecord* record	Pointer to an object
-// const VectorRecord&	Read-only reference
-// const VectorRecord*	Pointer to a read-only object
