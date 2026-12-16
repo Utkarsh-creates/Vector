@@ -1,109 +1,162 @@
 
-#include <cstdint>
 #include <iostream>
-#include <optional>
 #include <vector>
+#include <cassert>
+#include <cmath>
 
-#include "vector/core/vector_record.hpp"
 #include "vector/core/collection.hpp"
 
 int main()
 {
-    vdb::VectorRecord vols1{101, {5, 2, 4, 6, 7}};
-    vdb::VectorRecord vols2{102, {3, 8, 1, 5, 9}};
-    vdb::VectorRecord vols3{103, {6, 4, 7, 2, 8}};
-    vdb::VectorRecord vols4{104, {1, 5, 9, 3, 6}};
-    vdb::VectorRecord vols5{105, {7, 2, 5, 8, 4}};
-    vdb::VectorRecord vols6{205, {2, 5, 8, 4}};
+    vdb::collection db(3);
 
-    std::vector<vdb::VectorRecord> set = {
-        vols1, vols2, vols3, vols4, vols5, vols6
+    db.add({101, {1.0f, 0.0f, 0.0f}});
+    db.add({102, {0.0f, 1.0f, 0.0f}});
+    db.add({103, {2.0f, 0.0f, 0.0f}});
+    db.add({104, {-1.0f, 0.0f, 0.0f}});
+    db.add({105, {1.0f, 1.0f, 0.0f}});
+
+    std::vector<float> query = {1.0f, 0.0f, 0.0f};
+
+    int passed = 0;
+    int failed = 0;
+
+    auto check = [&](const std::string& name, bool condition)
+    {
+        if (condition)
+        {
+            std::cout << "[PASS] " << name << '\n';
+            passed++;
+        }
+        else
+        {
+            std::cout << "[FAIL] " << name << '\n';
+            failed++;
+        }
     };
 
-    vdb::collection test(5);
-
-    // Testing add
-    for (const auto& record : set)
+    // 1. All four metrics return the expected ranking
     {
-        if (test.add(record))
-            std::cout << "Added Value " << record.id << "\n";
-        else
-            std::cout << "Could not add Value " << record.id << "\n";
+        auto euclidean = db.search(query, 5, vdb::MetricType::EUCLIDEAN);
+        auto squared = db.search(query, 5, vdb::MetricType::SQUARED_EUCLIDEAN);
+        auto cosine = db.search(query, 5, vdb::MetricType::COSINE_SIMILARITY);
+        auto dot = db.search(query, 5, vdb::MetricType::DOT_PRODUCT);
+
+        check("Euclidean ordering",
+            euclidean.size() == 5 &&
+            euclidean[0].id == 101 &&
+            euclidean[1].id == 103 &&
+            euclidean[2].id == 105 &&
+            euclidean[3].id == 102 &&
+            euclidean[4].id == 104);
+
+        check("Squared Euclidean ordering",
+            squared.size() == 5 &&
+            squared[0].id == 101 &&
+            squared[1].id == 103 &&
+            squared[2].id == 105 &&
+            squared[3].id == 102 &&
+            squared[4].id == 104);
+
+        check("Cosine similarity ordering",
+            cosine.size() == 5 &&
+            cosine[0].id == 101 &&
+            cosine[1].id == 103 &&
+            cosine[2].id == 105 &&
+            cosine[3].id == 102 &&
+            cosine[4].id == 104);
+
+        check("Dot product ordering",
+            dot.size() == 5 &&
+            dot[0].id == 103 &&
+            dot[1].id == 101 &&
+            dot[2].id == 105 &&
+            dot[3].id == 102 &&
+            dot[4].id == 104);
     }
 
-    // Testing duplicate insertion
-    if (!test.add(set[1]))
-        std::cout << "Duplicate record rejected\n";
-
-    // Testing single nearest neighbour
-    std::vector<float> test_vector(5, 1);
-
-    std::optional<vdb::SearchResult> search =
-        test.search(test_vector);
-
-    if (search)
+    // 2. K = 1
     {
-        std::cout << "\nSingle nearest neighbour:\n";
-        std::cout << "ID: " << search->id << "\n";
-        std::cout << "Distance: " << search->distance << "\n";
+        auto result = db.search(query, 1, vdb::MetricType::EUCLIDEAN);
 
-        // Testing get
-        const vdb::VectorRecord* result = test.get(search->id);
-
-        if (result != nullptr)
-        {
-            std::cout << "Retrieved ID: " << result->id << "\n";
-        }
-
-        // Testing remove
-        if (test.remove(search->id))
-            std::cout << "Removed nearest vector\n";
-    }
-    else
-    {
-        std::cout << "Single search returned no results\n";
+        check("K = 1 returns one best result",
+            result.size() == 1 && result[0].id == 101);
     }
 
-    // Testing Top-K nearest neighbour search
-    std::vector<float> query(5, 1);
-    std::size_t k = 3;
-
-    std::vector<vdb::SearchResult> top_k =
-        test.search(query, k);
-
-    std::cout << "\nTop-" << k << " nearest neighbours:\n";
-
-    if (!top_k.empty())
+    // 3. K greater than collection size
     {
-        for (std::size_t i = 0; i < top_k.size(); i++)
-        {
-            std::cout
-                << "Rank: " << i + 1
-                << " | ID: " << top_k[i].id
-                << " | Distance: " << top_k[i].distance
-                << "\n";
-        }
-    }
-    else
-    {
-        std::cout << "No results returned\n";
+        auto result = db.search(query, 10, vdb::MetricType::EUCLIDEAN);
+
+        check("K > N returns all records",
+            result.size() == 5);
     }
 
-    // Testing removal of remaining records
-    std::cout << "\nRemoving remaining records:\n";
-
-    for (const auto& record : set)
+    // 4. K = 0
     {
-        if (test.remove(record.id))
-            std::cout << "Removed ID " << record.id << "\n";
+        auto result = db.search(query, 0, vdb::MetricType::EUCLIDEAN);
+
+        check("K = 0 returns empty result",
+            result.empty());
     }
 
-    // Testing search on an empty collection
-    std::vector<vdb::SearchResult> empty_search =
-        test.search(query, 3);
+    // 5. Invalid query dimensions
+    {
+        std::vector<float> invalid_query = {1.0f, 2.0f};
 
-    if (empty_search.empty())
-        std::cout << "\nEmpty collection test passed\n";
+        auto result = db.search(
+            invalid_query, 3, vdb::MetricType::EUCLIDEAN);
 
-    return 0;
+        check("Invalid dimensions return empty result",
+            result.empty());
+    }
+
+    // 6. Empty collection
+    {
+        vdb::collection empty_db(3);
+
+        auto result = empty_db.search(
+            query, 3, vdb::MetricType::EUCLIDEAN);
+
+        check("Empty collection returns empty result",
+            result.empty());
+    }
+
+    // 7. Zero-vector query with cosine similarity
+    {
+        std::vector<float> zero_query = {0.0f, 0.0f, 0.0f};
+
+        auto result = db.search(
+            zero_query, 3, vdb::MetricType::COSINE_SIMILARITY);
+
+        check("Zero query with cosine returns empty result",
+            result.empty());
+    }
+
+    // 8. Equal-score tie-breaking
+    {
+        vdb::collection tie_db(2);
+
+        tie_db.add({300, {1.0f, 0.0f}});
+        tie_db.add({100, {1.0f, 0.0f}});
+        tie_db.add({200, {1.0f, 0.0f}});
+
+        std::vector<float> tie_query = {0.0f, 0.0f};
+
+        auto result = tie_db.search(
+            tie_query, 3, vdb::MetricType::EUCLIDEAN);
+
+        check("Equal scores sorted by smaller ID",
+            result.size() == 3 &&
+            result[0].id == 100 &&
+            result[1].id == 200 &&
+            result[2].id == 300);
+    }
+
+    std::cout << "\n============================\n";
+    std::cout << "M6 TEST SUMMARY\n";
+    std::cout << "Passed: " << passed << '\n';
+    std::cout << "Failed: " << failed << '\n';
+    std::cout << "============================\n";
+
+    return failed == 0 ? 0 : 1;
 }
