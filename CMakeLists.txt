@@ -13,6 +13,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(vector_engine
     src/main.cpp
     src/core/collection.cpp
+    src/core/vec_io.cpp
+
 )
 
 target_include_directories(vector_engine

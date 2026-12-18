@@ -1,162 +1,194 @@
 
 #include <iostream>
+#include <fstream>
 #include <vector>
-#include <cassert>
-#include <cmath>
+#include <string>
+#include <cstdint>
+#include <unordered_map>
+
+#include <nlohmann/json.hpp>
 
 #include "vector/core/collection.hpp"
+#include "vector/core/vec_io.hpp"
 
-int main()
-{
-    vdb::collection db(3);
+using json = nlohmann::json;
 
-    db.add({101, {1.0f, 0.0f, 0.0f}});
-    db.add({102, {0.0f, 1.0f, 0.0f}});
-    db.add({103, {2.0f, 0.0f, 0.0f}});
-    db.add({104, {-1.0f, 0.0f, 0.0f}});
-    db.add({105, {1.0f, 1.0f, 0.0f}});
+struct Passage {
+    std::string section;
+    std::string text;
+};
 
-    std::vector<float> query = {1.0f, 0.0f, 0.0f};
+int main() {
 
-    int passed = 0;
-    int failed = 0;
+    // ------------------------------------------
+    // 1. Create collection and import embeddings
+    // ------------------------------------------
 
-    auto check = [&](const std::string& name, bool condition)
-    {
-        if (condition)
-        {
-            std::cout << "[PASS] " << name << '\n';
-            passed++;
+    vdb::collection db(384);
+
+    std::string error;
+
+    const std::string vec_path =
+        "D:/csprojects/Vector/preprocessing/output/frankenstein.vec";
+
+    if (!vdb::import_vec(vec_path, db, error)) {
+        std::cerr << "Import failed: " << error << '\n';
+        return 1;
+    }
+
+    std::cout << "Import successful!\n";
+    std::cout << "Imported records: " << db.size() << '\n';
+    std::cout << "Collection dimensions: "
+              << db.get_dimension() << "\n\n";
+
+
+    // ------------------------------------------
+    // 2. Load metadata from JSONL
+    // ------------------------------------------
+
+    const std::string metadata_path =
+        "D:/csprojects/Vector/preprocessing/output/metadata.jsonl";
+
+    std::ifstream metadata_file(metadata_path);
+
+    if (!metadata_file.is_open()) {
+        std::cerr << "Could not open metadata file.\n";
+        return 1;
+    }
+
+    // VECTOR ID -> Original passage
+    std::unordered_map<std::uint64_t, Passage> passages;
+
+    std::string line;
+    std::size_t line_number = 0;
+
+    try {
+
+        while (std::getline(metadata_file, line)) {
+
+            if (line.empty()) {
+                continue;
+            }
+
+            json record = json::parse(line);
+
+            std::uint64_t chunk_id =
+                record.at("chunk_id").get<std::uint64_t>();
+
+            std::string section =
+                record.at("section").get<std::string>();
+
+            std::string text =
+                record.at("text").get<std::string>();
+
+            // Chunk IDs start at 0.
+            // VECTOR IDs start at 1.
+            std::uint64_t vector_id = chunk_id + 1;
+
+            passages.emplace(
+                vector_id,
+                Passage{section, text}
+            );
+
+            ++line_number;
         }
-        else
-        {
-            std::cout << "[FAIL] " << name << '\n';
-            failed++;
+
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Metadata parsing failed: "
+                  << e.what() << '\n';
+        return 1;
+    }
+
+    metadata_file.close();
+
+    std::cout << "Metadata records loaded: "
+              << passages.size() << "\n\n";
+
+
+    // ------------------------------------------
+    // 3. Load query embedding
+    // ------------------------------------------
+
+    const std::string query_path =
+        "D:/csprojects/Vector/preprocessing/output/query.bin";
+
+    std::ifstream query_file(query_path, std::ios::binary);
+
+    if (!query_file.is_open()) {
+        std::cerr << "Could not open query embedding.\n";
+        return 1;
+    }
+
+    const std::size_t dimensions = db.get_dimension();
+
+    std::vector<float> query(dimensions);
+
+    query_file.read(
+        reinterpret_cast<char*>(query.data()),
+        static_cast<std::streamsize>(
+            dimensions * sizeof(float)
+        )
+    );
+
+    if (!query_file ||
+        query_file.peek() != std::ifstream::traits_type::eof()) {
+
+        std::cerr << "Invalid query embedding file.\n";
+        return 1;
+    }
+
+    query_file.close();
+
+    std::cout << "Query embedding loaded: "
+              << query.size() << " dimensions\n";
+
+
+    // ------------------------------------------
+    // 4. Perform Top-K search
+    // ------------------------------------------
+
+    const std::size_t k = 5;
+
+    auto results = db.search(
+        query,
+        k,
+        vdb::MetricType::COSINE_SIMILARITY
+    );
+
+
+    // ------------------------------------------
+    // 5. Display results with original text
+    // ------------------------------------------
+
+    std::cout << "\n========== VECTOR SEARCH ==========\n";
+
+    if (results.empty()) {
+        std::cout << "No results found.\n";
+        return 0;
+    }
+
+    for (const auto& result : results) {
+
+        std::cout << "\n----------------------------------\n";
+
+        std::cout << "VECTOR ID: " << result.id << '\n';
+        std::cout << "Similarity: " << result.distance << '\n';
+
+        auto it = passages.find(result.id);
+
+        if (it == passages.end()) {
+            std::cout << "Original passage not found.\n";
+            continue;
         }
-    };
 
-    // 1. All four metrics return the expected ranking
-    {
-        auto euclidean = db.search(query, 5, vdb::MetricType::EUCLIDEAN);
-        auto squared = db.search(query, 5, vdb::MetricType::SQUARED_EUCLIDEAN);
-        auto cosine = db.search(query, 5, vdb::MetricType::COSINE_SIMILARITY);
-        auto dot = db.search(query, 5, vdb::MetricType::DOT_PRODUCT);
+        std::cout << "Section: " << it->second.section << '\n';
 
-        check("Euclidean ordering",
-            euclidean.size() == 5 &&
-            euclidean[0].id == 101 &&
-            euclidean[1].id == 103 &&
-            euclidean[2].id == 105 &&
-            euclidean[3].id == 102 &&
-            euclidean[4].id == 104);
-
-        check("Squared Euclidean ordering",
-            squared.size() == 5 &&
-            squared[0].id == 101 &&
-            squared[1].id == 103 &&
-            squared[2].id == 105 &&
-            squared[3].id == 102 &&
-            squared[4].id == 104);
-
-        check("Cosine similarity ordering",
-            cosine.size() == 5 &&
-            cosine[0].id == 101 &&
-            cosine[1].id == 103 &&
-            cosine[2].id == 105 &&
-            cosine[3].id == 102 &&
-            cosine[4].id == 104);
-
-        check("Dot product ordering",
-            dot.size() == 5 &&
-            dot[0].id == 103 &&
-            dot[1].id == 101 &&
-            dot[2].id == 105 &&
-            dot[3].id == 102 &&
-            dot[4].id == 104);
+        std::cout << "\nPassage:\n";
+        std::cout << it->second.text << '\n';
     }
 
-    // 2. K = 1
-    {
-        auto result = db.search(query, 1, vdb::MetricType::EUCLIDEAN);
+    std::cout << "\n===================================\n";
 
-        check("K = 1 returns one best result",
-            result.size() == 1 && result[0].id == 101);
-    }
-
-    // 3. K greater than collection size
-    {
-        auto result = db.search(query, 10, vdb::MetricType::EUCLIDEAN);
-
-        check("K > N returns all records",
-            result.size() == 5);
-    }
-
-    // 4. K = 0
-    {
-        auto result = db.search(query, 0, vdb::MetricType::EUCLIDEAN);
-
-        check("K = 0 returns empty result",
-            result.empty());
-    }
-
-    // 5. Invalid query dimensions
-    {
-        std::vector<float> invalid_query = {1.0f, 2.0f};
-
-        auto result = db.search(
-            invalid_query, 3, vdb::MetricType::EUCLIDEAN);
-
-        check("Invalid dimensions return empty result",
-            result.empty());
-    }
-
-    // 6. Empty collection
-    {
-        vdb::collection empty_db(3);
-
-        auto result = empty_db.search(
-            query, 3, vdb::MetricType::EUCLIDEAN);
-
-        check("Empty collection returns empty result",
-            result.empty());
-    }
-
-    // 7. Zero-vector query with cosine similarity
-    {
-        std::vector<float> zero_query = {0.0f, 0.0f, 0.0f};
-
-        auto result = db.search(
-            zero_query, 3, vdb::MetricType::COSINE_SIMILARITY);
-
-        check("Zero query with cosine returns empty result",
-            result.empty());
-    }
-
-    // 8. Equal-score tie-breaking
-    {
-        vdb::collection tie_db(2);
-
-        tie_db.add({300, {1.0f, 0.0f}});
-        tie_db.add({100, {1.0f, 0.0f}});
-        tie_db.add({200, {1.0f, 0.0f}});
-
-        std::vector<float> tie_query = {0.0f, 0.0f};
-
-        auto result = tie_db.search(
-            tie_query, 3, vdb::MetricType::EUCLIDEAN);
-
-        check("Equal scores sorted by smaller ID",
-            result.size() == 3 &&
-            result[0].id == 100 &&
-            result[1].id == 200 &&
-            result[2].id == 300);
-    }
-
-    std::cout << "\n============================\n";
-    std::cout << "M6 TEST SUMMARY\n";
-    std::cout << "Passed: " << passed << '\n';
-    std::cout << "Failed: " << failed << '\n';
-    std::cout << "============================\n";
-
-    return failed == 0 ? 0 : 1;
+    return 0;
 }

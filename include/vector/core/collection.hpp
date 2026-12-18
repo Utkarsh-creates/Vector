@@ -15,11 +15,27 @@ namespace vdb
     private:
         std::size_t dimension; // size_t is an unsigned integer data type in C and C++ used to represent the size of objects in bytes and to index arrays
         std::vector<VectorRecord> data;
+        std::uint64_t next_id = 1;
 
     public:
         explicit collection(std::size_t dimension);
 
+        std::size_t get_dimension() const
+        {
+            return dimension;
+        }
+
         // adds a value in the vector
+        std::optional<std::uint64_t> add(const std::vector<float> &embedding)
+        { // VectorRecord& passing object by reference
+            if (embedding.size() == dimension)
+            {
+                VectorRecord record{next_id, embedding};
+                data.push_back(record);
+                return next_id++;
+            }
+            return std::nullopt;
+        }
         bool add(const VectorRecord &record)
         { // VectorRecord& passing object by reference
             if (record.values.size() == dimension)
@@ -106,6 +122,11 @@ namespace vdb
             }
             return answer;
         }
+
+        std::size_t size() const
+        {
+            return data.size();
+        } 
     };
 }
 
