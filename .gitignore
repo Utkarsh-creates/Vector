@@ -3,6 +3,10 @@
 # VECTOR - Git Ignore
 # ==========================================
 
+# ==========================================
+# C / C++ compiled artifacts
+# ==========================================
+
 # Prerequisites
 *.d
 
@@ -27,6 +31,7 @@
 *.dylib
 *.dll
 *.so.*
+*.pyd
 
 # Fortran module files
 *.mod
@@ -68,13 +73,30 @@ vcpkg_installed/
 # Python
 # ==========================================
 
+# Python bytecode and cache
 __pycache__/
 *.py[cod]
 *.pyo
+
+# Virtual environments
 .venv/
 venv/
 env/
 ENV/
+
+# Python packaging artifacts
+*.egg-info/
+*.whl
+dist/
+wheels/
+pip-wheel-metadata/
+
+# Experimental Python package - not ready for Git
+/python/
+
+# Local Python test scripts
+/test_vector.py
+/test_vec_import.py
 
 # ==========================================
 # VECTOR preprocessing
