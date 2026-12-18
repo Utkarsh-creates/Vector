@@ -1,23 +1,28 @@
+
+# ==========================================
+# VECTOR - Git Ignore
+# ==========================================
+
 # Prerequisites
 *.d
 
-# Compiled Object files
+# Compiled object files
 *.slo
 *.lo
 *.o
 *.obj
 
-# Precompiled Headers
+# Precompiled headers
 *.gch
 *.pch
 
 # Linker files
 *.ilk
 
-# Debugger Files
+# Debugger files
 *.pdb
 
-# Compiled Dynamic libraries
+# Compiled dynamic libraries
 *.so
 *.dylib
 *.dll
@@ -27,7 +32,7 @@
 *.mod
 *.smod
 
-# Compiled Static libraries
+# Compiled static libraries
 *.lai
 *.la
 *.a
@@ -37,6 +42,10 @@
 *.exe
 *.out
 *.app
+
+# ==========================================
+# Build systems
+# ==========================================
 
 # Build directories
 [Bb]uild/
@@ -50,37 +59,62 @@ cmake_install.cmake
 Makefile
 install_manifest.txt
 compile_commands.json
+CMakeUserPresets.json
 
+# vcpkg
+vcpkg_installed/
+
+# ==========================================
+# Python
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+ENV/
+
+# ==========================================
+# VECTOR preprocessing
+# ==========================================
+
+# Generated dataset images, embeddings and metadata
+/preprocessing/output/
+
+# Archived Frankenstein experiment
+/preprocessing/Frankestien Experiment/
+
+# Binary vector and embedding artifacts
+*.vec
+*.bin
+*.npy
+
+# Downloaded datasets and local data
+datasets/
+data/
+
+# Hugging Face / model caches
+huggingface_cache/
+.cache/
+
+# ==========================================
 # Temporary files
+# ==========================================
+
 *.tmp
 *.log
 *.bak
 *.swp
 
-# vcpkg
-vcpkg_installed/
+# Test output and cache
+Testing/
 
-# debug information files
+# Debug information
 *.dwo
 
-# test output & cache
-Testing/
-.cache/
-
-# IDE and editor files
-.vscode/
-.idea/
-*.code-workspace
-
-# CMake user presets
-CMakeUserPresets.json
-
-# OS-generated files
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Coverage and profiling output
+# Coverage and profiling
 *.gcda
 *.gcno
 *.profraw
@@ -90,7 +124,26 @@ desktop.ini
 asan.log
 ubsan.log
 
-# Local environment files
+# ==========================================
+# IDE and editor files
+# ==========================================
+
+.vscode/
+.idea/
+*.code-workspace
+
+# ==========================================
+# Local environment and secrets
+# ==========================================
+
 .env
 .env.*
 !.env.example
+
+# ==========================================
+# OS-generated files
+# ==========================================
+
+.DS_Store
+Thumbs.db
+desktop.ini

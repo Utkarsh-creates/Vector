@@ -1,10 +1,10 @@
 
 #include "vector/core/vec_io.hpp"
-#include <bit>  
-#include <array>
+
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <limits>
 #include <vector>
@@ -13,45 +13,82 @@ namespace vdb {
 
 namespace {
 
-    constexpr std::array<unsigned char, 8> MAGIC = {
-        'V', 'E', 'C', 'T', 'R', '0', '0', '1'
-    };
+constexpr char MAGIC[8] = {
+    'V', 'E', 'C', 'T', 'R', '0', '0', '1'
+};
 
-    constexpr std::uint32_t VERSION = 1;
-    constexpr std::uint32_t FLOAT32 = 1;
-    constexpr std::uint64_t HEADER_SIZE = 28;
+constexpr std::uint32_t EXPECTED_VERSION = 1;
+constexpr std::uint32_t FLOAT32_TYPE = 1;
+constexpr std::uint64_t HEADER_SIZE = 28;
 
-    std::uint32_t decode_u32(const unsigned char* bytes) {
 
-        return static_cast<std::uint32_t>(bytes[0])
-            | (static_cast<std::uint32_t>(bytes[1]) << 8)
-            | (static_cast<std::uint32_t>(bytes[2]) << 16)
-            | (static_cast<std::uint32_t>(bytes[3]) << 24);
+// Read a little-endian uint32.
+bool read_u32(
+    std::ifstream& file,
+    std::uint32_t& value
+) {
+    unsigned char bytes[4];
+
+    if (!file.read(
+        reinterpret_cast<char*>(bytes),
+        sizeof(bytes)
+    )) {
+        return false;
     }
 
-    std::uint64_t decode_u64(const unsigned char* bytes) {
+    value =
+        static_cast<std::uint32_t>(bytes[0]) |
+        (static_cast<std::uint32_t>(bytes[1]) << 8) |
+        (static_cast<std::uint32_t>(bytes[2]) << 16) |
+        (static_cast<std::uint32_t>(bytes[3]) << 24);
 
-        std::uint64_t value = 0;
+    return true;
+}
 
-        for (int i = 0; i < 8; ++i) {
-            value |= static_cast<std::uint64_t>(bytes[i]) << (i * 8);
-        }
 
-        return value;
+// Read a little-endian uint64.
+bool read_u64(
+    std::ifstream& file,
+    std::uint64_t& value
+) {
+    unsigned char bytes[8];
+
+    if (!file.read(
+        reinterpret_cast<char*>(bytes),
+        sizeof(bytes)
+    )) {
+        return false;
     }
 
-    bool read_exact(
-        std::ifstream& file,
-        unsigned char* buffer,
-        std::size_t size
-    ) {
-        file.read(reinterpret_cast<char*>(buffer),
-                  static_cast<std::streamsize>(size));
+    value = 0;
 
-        return static_cast<bool>(file);
+    for (int i = 0; i < 8; ++i) {
+        value |=
+            static_cast<std::uint64_t>(bytes[i]) << (i * 8);
     }
+
+    return true;
+}
+
+
+// Decode little-endian float32.
+float decode_float(const unsigned char* bytes) {
+
+    std::uint32_t bits =
+        static_cast<std::uint32_t>(bytes[0]) |
+        (static_cast<std::uint32_t>(bytes[1]) << 8) |
+        (static_cast<std::uint32_t>(bytes[2]) << 16) |
+        (static_cast<std::uint32_t>(bytes[3]) << 24);
+
+    return std::bit_cast<float>(bits);
+}
 
 }
+
+
+// --------------------------------------------------
+// Import .vec
+// --------------------------------------------------
 
 bool import_vec(
     const std::string& filepath,
@@ -59,40 +96,56 @@ bool import_vec(
     std::string& error
 ) {
 
-    error.clear();
-
     std::ifstream file(filepath, std::ios::binary);
 
     if (!file.is_open()) {
-        error = "Could not open VECTOR file.";
+        error = "Could not open vector file.";
         return false;
     }
 
-    // ------------------------------------------
-    // 1. Read and validate header
-    // ------------------------------------------
+    // ----------------------------------------------
+    // Validate magic
+    // ----------------------------------------------
 
-    std::array<unsigned char, 28> header{};
+    char magic[8];
 
-    if (!read_exact(file, header.data(), header.size())) {
-        error = "Incomplete VECTOR header.";
+    if (!file.read(magic, sizeof(magic))) {
+        error = "Could not read file magic.";
         return false;
     }
 
-    for (std::size_t i = 0; i < MAGIC.size(); ++i) {
-        if (header[i] != MAGIC[i]) {
-            error = "Invalid VECTOR file identifier.";
+    for (int i = 0; i < 8; ++i) {
+        if (magic[i] != MAGIC[i]) {
+            error = "Invalid VECTOR file format.";
             return false;
         }
     }
 
-    const std::uint32_t version = decode_u32(header.data() + 8);
-    const std::uint32_t dimensions = decode_u32(header.data() + 12);
-    const std::uint64_t records = decode_u64(header.data() + 16);
-    const std::uint32_t dtype = decode_u32(header.data() + 24);
+    // ----------------------------------------------
+    // Read header
+    // ----------------------------------------------
 
-    if (version != VERSION) {
+    std::uint32_t version = 0;
+    std::uint32_t dimensions = 0;
+    std::uint64_t records = 0;
+    std::uint32_t datatype = 0;
+
+    if (!read_u32(file, version) ||
+        !read_u32(file, dimensions) ||
+        !read_u64(file, records) ||
+        !read_u32(file, datatype)) {
+
+        error = "Incomplete vector file header.";
+        return false;
+    }
+
+    if (version != EXPECTED_VERSION) {
         error = "Unsupported VECTOR file version.";
+        return false;
+    }
+
+    if (datatype != FLOAT32_TYPE) {
+        error = "Unsupported vector datatype.";
         return false;
     }
 
@@ -101,118 +154,95 @@ bool import_vec(
         return false;
     }
 
-    if (dtype != FLOAT32) {
-        error = "Unsupported VECTOR data type.";
-        return false;
-    }
-
     if (dimensions != target.get_dimension()) {
-        error = "File dimensions do not match collection dimensions.";
+        error = "Vector dimensions do not match collection dimensions.";
         return false;
     }
 
-    // ------------------------------------------
-    // 2. Validate expected file size
-    // ------------------------------------------
+    // ----------------------------------------------
+    // Validate file size
+    // ----------------------------------------------
 
-    constexpr std::uint64_t FLOAT_SIZE = sizeof(float);
+    const std::uint64_t max_u64 =
+        std::numeric_limits<std::uint64_t>::max();
 
-    if (records >
-        (std::numeric_limits<std::uint64_t>::max() - HEADER_SIZE)
-        / (static_cast<std::uint64_t>(dimensions) * FLOAT_SIZE)) {
+    if (records > (max_u64 - HEADER_SIZE) /
+                  (static_cast<std::uint64_t>(dimensions) * 4)) {
 
-        error = "VECTOR file size calculation overflow.";
+        error = "Vector file size overflow.";
         return false;
     }
 
     const std::uint64_t expected_size =
         HEADER_SIZE +
-        records * dimensions * FLOAT_SIZE;
+        records * static_cast<std::uint64_t>(dimensions) * 4;
 
-    file.seekg(0, std::ios::end);
-
-    const std::streampos actual_position = file.tellg();
-
-    if (actual_position < 0) {
-        error = "Could not determine VECTOR file size.";
-        return false;
-    }
+    std::error_code ec;
 
     const auto actual_size =
-        static_cast<std::uint64_t>(actual_position);
+        std::filesystem::file_size(filepath, ec);
 
-    if (actual_size != expected_size) {
-        error = "VECTOR file size does not match its header.";
+    if (ec || actual_size != expected_size) {
+        error = "Vector file size does not match its header.";
         return false;
     }
 
-    // Ensure record count fits the collection's indexing type.
-    if (records > std::numeric_limits<std::size_t>::max()) {
-        error = "Too many records for this system.";
-        return false;
-    }
+    // ----------------------------------------------
+    // Read and validate all vector payloads first
+    // ----------------------------------------------
 
-    // ------------------------------------------
-    // 3. Read vector payload
-    // ------------------------------------------
+    std::vector<std::vector<float>> embeddings;
+    embeddings.reserve(static_cast<std::size_t>(records));
 
-    file.seekg(static_cast<std::streamoff>(HEADER_SIZE),
-               std::ios::beg);
-
-    const std::uint64_t total_values = records * dimensions;
-
-    if (total_values > std::numeric_limits<std::size_t>::max()) {
-        error = "Vector payload is too large for this system.";
-        return false;
-    }
-
-    std::vector<unsigned char> payload(
-        static_cast<std::size_t>(total_values * FLOAT_SIZE)
+    std::vector<unsigned char> buffer(
+        static_cast<std::size_t>(dimensions) * 4
     );
 
-    if (!read_exact(file, payload.data(), payload.size())) {
-        error = "Could not read complete vector payload.";
-        return false;
-    }
+    for (std::uint64_t i = 0; i < records; ++i) {
 
-    // ------------------------------------------
-    // 4. Validate and decode float values
-    // ------------------------------------------
-
-    std::vector<float> values;
-    values.reserve(static_cast<std::size_t>(total_values));
-
-    for (std::size_t i = 0; i < payload.size(); i += 4) {
-
-        const std::uint32_t bits = decode_u32(payload.data() + i);
-
-        const float value = std::bit_cast<float>(bits);
-
-        if (!std::isfinite(value)) {
-            error = "VECTOR payload contains invalid float values.";
+        if (!file.read(
+            reinterpret_cast<char*>(buffer.data()),
+            static_cast<std::streamsize>(buffer.size())
+        )) {
+            error = "Failed to read vector payload.";
             return false;
         }
 
-        values.push_back(value);
+        std::vector<float> embedding;
+        embedding.reserve(dimensions);
+
+        for (std::uint32_t j = 0; j < dimensions; ++j) {
+
+            float value = decode_float(
+                buffer.data() + j * 4
+            );
+
+            if (!std::isfinite(value)) {
+                error = "Vector file contains invalid float values.";
+                return false;
+            }
+
+            embedding.push_back(value);
+        }
+
+        embeddings.push_back(std::move(embedding));
     }
 
-    // ------------------------------------------
-    // 5. Insert into collection
-    // ------------------------------------------
+    // ----------------------------------------------
+    // Insert into collection
+    // ----------------------------------------------
 
-    for (std::size_t i = 0; i < static_cast<std::size_t>(records); ++i) {
+    for (const auto& embedding : embeddings) {
 
-        const auto start = values.begin() + i * dimensions;
-        const auto end = start + dimensions;
+        auto id = target.add(embedding);
 
-        std::vector<float> embedding(start, end);
-
-        if (!target.add(embedding)) {
-            error = "Collection rejected an embedding during import.";
+        if (!id.has_value()) {
+            error = "Failed to insert vector into collection.";
             return false;
         }
     }
 
+    error.clear();
     return true;
 }
 

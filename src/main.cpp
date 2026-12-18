@@ -1,10 +1,14 @@
 
-#include <iostream>
-#include <fstream>
-#include <vector>
-#include <string>
+#include <windows.h>
+#include <shellapi.h>
+
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
 #include <unordered_map>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
@@ -12,183 +16,274 @@
 #include "vector/core/vec_io.hpp"
 
 using json = nlohmann::json;
+namespace fs = std::filesystem;
 
-struct Passage {
-    std::string section;
-    std::string text;
-};
+
+// --------------------------------------------------
+// Configuration
+// --------------------------------------------------
+
+constexpr std::size_t VECTOR_DIMENSIONS = 512;
+constexpr std::size_t TOP_K = 3;
+
+const fs::path OUTPUT_DIR = "preprocessing/output";
+
+const fs::path VECTOR_FILE =
+    OUTPUT_DIR / "flickr8k.vec";
+
+const fs::path QUERY_FILE =
+    OUTPUT_DIR / "query.bin";
+
+const fs::path METADATA_FILE =
+    OUTPUT_DIR / "metadata.jsonl";
+
+
+// --------------------------------------------------
+// Load query embedding
+// --------------------------------------------------
+
+bool load_query(
+    const fs::path& filepath,
+    std::vector<float>& query
+) {
+
+    std::ifstream file(filepath, std::ios::binary);
+
+    if (!file.is_open()) {
+        std::cerr << "Could not open query.bin\n";
+        return false;
+    }
+
+    file.seekg(0, std::ios::end);
+
+    const auto file_size = file.tellg();
+
+    if (file_size != static_cast<std::streamoff>(
+        VECTOR_DIMENSIONS * sizeof(float)
+    )) {
+        std::cerr << "Invalid query embedding size.\n";
+        return false;
+    }
+
+    file.seekg(0, std::ios::beg);
+
+    query.resize(VECTOR_DIMENSIONS);
+
+    if (!file.read(
+        reinterpret_cast<char*>(query.data()),
+        static_cast<std::streamsize>(
+            VECTOR_DIMENSIONS * sizeof(float)
+        )
+    )) {
+        std::cerr << "Failed to read query embedding.\n";
+        return false;
+    }
+
+    return true;
+}
+
+
+// --------------------------------------------------
+// Load metadata
+// --------------------------------------------------
+
+bool load_metadata(
+    const fs::path& filepath,
+    std::unordered_map<std::uint64_t, std::string>& metadata
+) {
+
+    std::ifstream file(filepath);
+
+    if (!file.is_open()) {
+        std::cerr << "Could not open metadata.jsonl\n";
+        return false;
+    }
+
+    std::string line;
+
+    while (std::getline(file, line)) {
+
+        if (line.empty()) {
+            continue;
+        }
+
+        try {
+
+            json record = json::parse(line);
+
+            const auto id =
+                record.at("vector_id").get<std::uint64_t>();
+
+            const auto image =
+                record.at("image_file").get<std::string>();
+
+            metadata[id] = image;
+
+        }
+        catch (const std::exception& e) {
+
+            std::cerr << "Invalid metadata record: "
+                      << e.what() << '\n';
+
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+// --------------------------------------------------
+// Open image in Windows default viewer
+// --------------------------------------------------
+
+bool open_image(const fs::path& filepath) {
+
+    const std::wstring absolute_path =
+        fs::absolute(filepath).wstring();
+
+    HINSTANCE result = ShellExecuteW(
+        nullptr,
+        L"open",
+        absolute_path.c_str(),
+        nullptr,
+        nullptr,
+        SW_SHOWNORMAL
+    );
+
+    return reinterpret_cast<std::intptr_t>(result) > 32;
+}
+
+
+// --------------------------------------------------
+// Main
+// --------------------------------------------------
 
 int main() {
 
-    // ------------------------------------------
-    // 1. Create collection and import embeddings
-    // ------------------------------------------
+    std::cout << "====================================\n";
+    std::cout << "       VECTOR IMAGE SEARCH\n";
+    std::cout << "====================================\n\n";
 
-    vdb::collection db(384);
+
+    // ----------------------------------------------
+    // Load image collection
+    // ----------------------------------------------
+
+    std::cout << "Loading image vectors...\n";
+
+    vdb::collection database(VECTOR_DIMENSIONS);
 
     std::string error;
 
-    const std::string vec_path =
-        "D:/csprojects/Vector/preprocessing/output/frankenstein.vec";
+    if (!vdb::import_vec(
+        VECTOR_FILE.string(),
+        database,
+        error
+    )) {
 
-    if (!vdb::import_vec(vec_path, db, error)) {
         std::cerr << "Import failed: " << error << '\n';
         return 1;
     }
 
-    std::cout << "Import successful!\n";
-    std::cout << "Imported records: " << db.size() << '\n';
-    std::cout << "Collection dimensions: "
-              << db.get_dimension() << "\n\n";
+    std::cout << "Loaded " << database.size()
+              << " image vectors.\n";
 
 
-    // ------------------------------------------
-    // 2. Load metadata from JSONL
-    // ------------------------------------------
+    // ----------------------------------------------
+    // Load metadata
+    // ----------------------------------------------
 
-    const std::string metadata_path =
-        "D:/csprojects/Vector/preprocessing/output/metadata.jsonl";
+    std::unordered_map<std::uint64_t, std::string> metadata;
 
-    std::ifstream metadata_file(metadata_path);
-
-    if (!metadata_file.is_open()) {
-        std::cerr << "Could not open metadata file.\n";
+    if (!load_metadata(METADATA_FILE, metadata)) {
         return 1;
     }
 
-    // VECTOR ID -> Original passage
-    std::unordered_map<std::uint64_t, Passage> passages;
+    std::cout << "Loaded " << metadata.size()
+              << " metadata records.\n";
 
-    std::string line;
-    std::size_t line_number = 0;
 
-    try {
+    // ----------------------------------------------
+    // Load query embedding
+    // ----------------------------------------------
 
-        while (std::getline(metadata_file, line)) {
+    std::vector<float> query;
 
-            if (line.empty()) {
-                continue;
-            }
-
-            json record = json::parse(line);
-
-            std::uint64_t chunk_id =
-                record.at("chunk_id").get<std::uint64_t>();
-
-            std::string section =
-                record.at("section").get<std::string>();
-
-            std::string text =
-                record.at("text").get<std::string>();
-
-            // Chunk IDs start at 0.
-            // VECTOR IDs start at 1.
-            std::uint64_t vector_id = chunk_id + 1;
-
-            passages.emplace(
-                vector_id,
-                Passage{section, text}
-            );
-
-            ++line_number;
-        }
-
-    }
-    catch (const std::exception& e) {
-        std::cerr << "Metadata parsing failed: "
-                  << e.what() << '\n';
+    if (!load_query(QUERY_FILE, query)) {
         return 1;
     }
 
-    metadata_file.close();
-
-    std::cout << "Metadata records loaded: "
-              << passages.size() << "\n\n";
+    std::cout << "Loaded query embedding.\n";
 
 
-    // ------------------------------------------
-    // 3. Load query embedding
-    // ------------------------------------------
+    // ----------------------------------------------
+    // Search
+    // ----------------------------------------------
 
-    const std::string query_path =
-        "D:/csprojects/Vector/preprocessing/output/query.bin";
+    std::cout << "\nSearching for the closest images...\n\n";
 
-    std::ifstream query_file(query_path, std::ios::binary);
-
-    if (!query_file.is_open()) {
-        std::cerr << "Could not open query embedding.\n";
-        return 1;
-    }
-
-    const std::size_t dimensions = db.get_dimension();
-
-    std::vector<float> query(dimensions);
-
-    query_file.read(
-        reinterpret_cast<char*>(query.data()),
-        static_cast<std::streamsize>(
-            dimensions * sizeof(float)
-        )
-    );
-
-    if (!query_file ||
-        query_file.peek() != std::ifstream::traits_type::eof()) {
-
-        std::cerr << "Invalid query embedding file.\n";
-        return 1;
-    }
-
-    query_file.close();
-
-    std::cout << "Query embedding loaded: "
-              << query.size() << " dimensions\n";
-
-
-    // ------------------------------------------
-    // 4. Perform Top-K search
-    // ------------------------------------------
-
-    const std::size_t k = 5;
-
-    auto results = db.search(
+    const auto results = database.search(
         query,
-        k,
+        TOP_K,
         vdb::MetricType::COSINE_SIMILARITY
     );
 
 
-    // ------------------------------------------
-    // 5. Display results with original text
-    // ------------------------------------------
-
-    std::cout << "\n========== VECTOR SEARCH ==========\n";
+    // ----------------------------------------------
+    // Display and open results
+    // ----------------------------------------------
 
     if (results.empty()) {
-        std::cout << "No results found.\n";
+        std::cout << "No matching images found.\n";
         return 0;
     }
 
-    for (const auto& result : results) {
+    std::cout << "TOP " << results.size()
+              << " MATCHING IMAGES\n\n";
 
-        std::cout << "\n----------------------------------\n";
+    for (std::size_t i = 0; i < results.size(); ++i) {
 
-        std::cout << "VECTOR ID: " << result.id << '\n';
-        std::cout << "Similarity: " << result.distance << '\n';
+        const auto& result = results[i];
 
-        auto it = passages.find(result.id);
+        auto it = metadata.find(result.id);
 
-        if (it == passages.end()) {
-            std::cout << "Original passage not found.\n";
+        if (it == metadata.end()) {
+
+            std::cout << i + 1
+                      << ". Missing metadata for ID "
+                      << result.id << '\n';
+
             continue;
         }
 
-        std::cout << "Section: " << it->second.section << '\n';
+        const fs::path image_path =
+            OUTPUT_DIR / fs::path(it->second);
 
-        std::cout << "\nPassage:\n";
-        std::cout << it->second.text << '\n';
+        std::cout << i + 1 << ". Image ID: "
+                  << result.id << '\n';
+
+        std::cout << "   Similarity: "
+                  << result.distance << '\n';
+
+        std::cout << "   Image: "
+                  << image_path.string() << '\n';
+
+        if (!fs::exists(image_path)) {
+
+            std::cout << "   Image file not found.\n\n";
+            continue;
+        }
+
+        if (open_image(image_path)) {
+            std::cout << "   Opened successfully.\n\n";
+        }
+        else {
+            std::cout << "   Could not open image.\n\n";
+        }
     }
 
-    std::cout << "\n===================================\n";
+    std::cout << "Search completed.\n";
 
     return 0;
 }

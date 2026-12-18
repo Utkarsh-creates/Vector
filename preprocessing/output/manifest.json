@@ -1,9 +1,0 @@
-{
-    "model": "sentence-transformers/all-MiniLM-L6-v2",
-    "dimensions": 384,
-    "records": 665,
-    "dtype": "float32",
-    "normalized": true,
-    "chunk_size": 200,
-    "overlap": 30
-}

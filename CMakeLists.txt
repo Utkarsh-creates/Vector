@@ -21,3 +21,4 @@ target_include_directories(vector_engine
     PRIVATE
         ${PROJECT_SOURCE_DIR}/include
 )
+target_link_libraries(vector_engine PRIVATE shell32)
