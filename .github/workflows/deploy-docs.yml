@@ -24,29 +24,32 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download repository source
+        run: |
+          mkdir vector-source
+          curl -fL https://github.com/Utkarsh-creates/Vector/archive/refs/heads/main.tar.gz \
+            | tar -xz --strip-components=1 -C vector-source
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Install documentation dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r documentation/requirements.txt
+          python -m pip install -r vector-source/documentation/requirements.txt
 
       - name: Build Sphinx documentation
         run: |
-          sphinx-build -W --keep-going -b html documentation documentation/_build/html
+          sphinx-build -W --keep-going -b html \
+            vector-source/documentation \
+            vector-source/documentation/_build/html
 
-      - name: Upload documentation
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: documentation/_build/html
+          path: vector-source/documentation/_build/html
 
   deploy:
     environment:
