@@ -12,6 +12,15 @@
   <em>Built to explore the systems engineering behind modern vector databases.</em>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Utkarsh-creates/Vector/releases">
+    <img src="https://img.shields.io/badge/Release-v0.1.0-blue" alt="Latest Release"/>
+  </a>
+  <img src="https://img.shields.io/badge/C%2B%2B-20-blue" alt="C++20"/>
+  <img src="https://img.shields.io/badge/Python-3.13-yellow" alt="Python 3.13"/>
+  <img src="https://img.shields.io/badge/Platform-Windows%20x64-lightgrey" alt="Windows x64"/>
+</p>
+
 ---
 
 ## Overview
@@ -26,7 +35,7 @@ The core engine is written in C++, with a Python interface for interacting with 
 
 - **Vector Collections** — Create and manage collections of fixed-dimensional vectors.
 - **Vector Records** — Store vectors with unique identifiers.
-- **Similarity Search** — Perform nearest-neighbour searches using supported distance metrics.
+- **Similarity Search** — Perform nearest-neighbour searches.
 - **Distance Metrics** — Cosine similarity and Euclidean distance.
 - **Python API** — Interact with the C++ engine through Python bindings built with pybind11.
 - **Data Import** — Import vector data from:
@@ -34,7 +43,7 @@ The core engine is written in C++, with a Python interface for interacting with 
   - JSONL
   - NumPy (`.npy`)
   - Raw float32 (`.f32`)
-- **Input Validation** — Validate dimensions, identifiers, and input data during imports.
+- **Input Validation** — Validate dimensions, identifiers, and imported data.
 - **C++20 Core** — A native C++ implementation focused on efficient vector operations.
 
 ## Technology Stack
@@ -47,19 +56,71 @@ The core engine is written in C++, with a Python interface for interacting with 
 - **JSON Parsing:** nlohmann/json
 - **Testing:** pytest
 
+## Installation
+
+### System Requirements
+
+| Requirement | Supported Version |
+|---|---|
+| Operating System | Windows 10/11, 64-bit |
+| Python | CPython 3.13, 64-bit |
+| NumPy | 1.24 or newer |
+| Installation | Dedicated Python virtual environment |
+
+**Important:** Install VECTOR inside a dedicated Python virtual environment. This isolates its dependencies and prevents conflicts with your system Python installation and other projects.
+
+### 1. Create a virtual environment
+
+```cmd
+py -3.13 -m venv .venv
+```
+
+### 2. Activate it
+
+```cmd
+.venv\Scripts\activate
+```
+
+### 3. Upgrade pip
+
+```cmd
+python -m pip install --upgrade pip
+```
+
+### 4. Install VECTOR
+
+Download the Windows wheel from the [GitHub Releases](https://github.com/Utkarsh-creates/Vector/releases) page.
+
+```cmd
+pip install vector_engine-0.1.0-cp313-cp313-win_amd64.whl
+```
+
+NumPy is declared as a package dependency and will be installed automatically by pip if required.
+
+### 5. Verify installation
+
+```python
+import vector
+
+print(vector.Collection)
+print("VECTOR installed successfully!")
+```
+
+**Compatibility:** The v0.1.0 wheel is built specifically for Windows x64 and CPython 3.13. Other operating systems and Python versions are not supported by this release.
+
 ## Testing
 
 VECTOR includes tests for its core functionality and data import pipelines.
 
-The current I/O test suite covers:
+The initial I/O test suite contains **48 passing tests**, covering:
 
 - CSV and JSONL parsing
 - NumPy array imports
 - Raw float32 imports
 - Identifier preservation and validation
 - Dimension mismatches
-- Invalid and malformed input
-- Edge cases and large input datasets
+- Invalid and malformed inputs
+- Edge cases and larger datasets
 
 ## Development & Attribution
 
@@ -79,9 +140,17 @@ AI assistance was used for these supporting components; however, the core C++ en
 
 ## Project Status
 
-**Release coming soon.**
+<badge color="success">v0.1.0 — Initial Release</badge>
 
-VECTOR is under active development. The initial release is being prepared, with a focus on validating the Python package, improving documentation, and ensuring a straightforward installation experience.
+The first public release of VECTOR is available on GitHub. This release introduces the core engine, Python bindings, and four supported data import formats.
+
+VECTOR remains under active development. Future work will focus on documentation, performance improvements, additional indexing capabilities, and broader platform support.
+
+## Feedback & Contributions
+
+Feedback, bug reports, suggestions, and contributions are welcome!
+
+If you encounter an issue or have an idea for improving VECTOR, feel free to open a [GitHub Issue](https://github.com/Utkarsh-creates/Vector/issues) or submit a Pull Request.
 
 ---
 
