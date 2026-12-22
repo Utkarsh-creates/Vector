@@ -1,0 +1,38 @@
+
+[build-system]
+requires = [
+    "scikit-build-core>=0.10",
+    "pybind11>=3.0"
+]
+build-backend = "scikit_build_core.build"
+
+
+[project]
+name = "vector-engine"
+version = "0.1.0"
+description = "High-performance vector search engine with a C++ core"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy>=1.24"
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: C++",
+    "Operating System :: Microsoft :: Windows",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+
+
+[tool.scikit-build]
+cmake.source-dir = ".."
+cmake.args = ["-G", "Ninja"]
+wheel.packages = ["vector"]
+build.verbose = true
+
+
+[tool.scikit-build.cmake.define]
+VECTOR_BUILD_DEMO = "OFF"
+VECTOR_BUILD_PYTHON = "ON"

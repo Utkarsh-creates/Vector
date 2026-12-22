@@ -7,43 +7,30 @@
 # C / C++ compiled artifacts
 # ==========================================
 
-# Prerequisites
 *.d
-
-# Compiled object files
 *.slo
 *.lo
 *.o
 *.obj
-
-# Precompiled headers
 *.gch
 *.pch
-
-# Linker files
 *.ilk
-
-# Debugger files
 *.pdb
 
-# Compiled dynamic libraries
 *.so
 *.dylib
 *.dll
 *.so.*
 *.pyd
 
-# Fortran module files
 *.mod
 *.smod
 
-# Compiled static libraries
 *.lai
 *.la
 *.a
 *.lib
 
-# Executables
 *.exe
 *.out
 *.app
@@ -52,12 +39,10 @@
 # Build systems
 # ==========================================
 
-# Build directories
 [Bb]uild/
 [Bb]uild-*/
-cmake-build-*/
+cmake-build*/
 
-# CMake generated files
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
@@ -66,6 +51,10 @@ install_manifest.txt
 compile_commands.json
 CMakeUserPresets.json
 
+# Ninja
+.ninja_deps
+.ninja_log
+
 # vcpkg
 vcpkg_installed/
 
@@ -73,13 +62,19 @@ vcpkg_installed/
 # Python
 # ==========================================
 
-# Python bytecode and cache
+# Bytecode and caches
 __pycache__/
 *.py[cod]
 *.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
 
 # Virtual environments
 .venv/
+.venv-*/
 venv/
 env/
 ENV/
@@ -90,28 +85,44 @@ ENV/
 dist/
 wheels/
 pip-wheel-metadata/
+.eggs/
 
-# Experimental Python package - not ready for Git
-/python/
+# ==========================================
+# VECTOR Python package
+# ==========================================
 
-# Local Python test scripts
-/test_vector.py
-/test_vec_import.py
+# IMPORTANT:
+# Do not ignore /python/.
+# Bindings, package source, examples and pyproject.toml
+# are part of the VECTOR V1 release.
+
+# ==========================================
+# Test artifacts
+# ==========================================
+
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+Testing/
+test-results/
+pytestdebug.log
 
 # ==========================================
 # VECTOR preprocessing
 # ==========================================
 
-# Generated dataset images, embeddings and metadata
+# Generated preprocessing output
 /preprocessing/output/
 
-# Archived Frankenstein experiment
+# Archived experiment
 /preprocessing/Frankestien Experiment/
 
 # Binary vector and embedding artifacts
 *.vec
 *.bin
 *.npy
+*.f32
 
 # Downloaded datasets and local data
 datasets/
@@ -129,11 +140,6 @@ huggingface_cache/
 *.log
 *.bak
 *.swp
-
-# Test output and cache
-Testing/
-
-# Debug information
 *.dwo
 
 # Coverage and profiling
@@ -169,3 +175,5 @@ ubsan.log
 .DS_Store
 Thumbs.db
 desktop.ini
+# Python examples
+/python/examples/

@@ -8,6 +8,7 @@
 #include "math.hpp"
 #include "search.hpp"
 #include <queue>
+#include <unordered_set>
 namespace vdb
 {
     class collection
@@ -51,6 +52,26 @@ namespace vdb
                 return true;
             }
             return false;
+        }
+
+        // Overload for externally supplied ID
+        bool add(const std::vector<float> &nums, std::uint64_t id)
+        {
+            if (nums.size() != dimension)
+            {
+                return false;
+            }
+
+            for (std::size_t i = 0; i < data.size(); i++)
+            {
+                if (data[i].id == id)
+                {
+                    return false;
+                }
+            }
+
+            data.push_back(VectorRecord{id, nums});
+            return true;
         }
         // returns the vector value of an id
         const VectorRecord *get(std::uint64_t id) const
@@ -126,7 +147,7 @@ namespace vdb
         std::size_t size() const
         {
             return data.size();
-        } 
+        }
     };
 }
 
