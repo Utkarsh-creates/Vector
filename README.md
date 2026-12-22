@@ -1,10 +1,18 @@
 # VECTOR
 
-\<p align="center">   \<img src="docs/vector-logo-light.svg" alt="VECTOR Logo" width="500"/> \</p>
+# VECTOR
 
-\<p align="center">   \<strong>A high-performance vector search engine built from scratch in C++.\</strong> \</p>
+<p align="center">
+  <img src="docs/vector-logo-light.svg" alt="VECTOR Logo" width="500"/>
+</p>
 
-\<p align="center">   \<em>Built to explore the systems engineering behind modern vector databases.\</em> \</p>
+<p align="center">
+  <strong>A high-performance vector search engine built from scratch in C++.</strong>
+</p>
+
+<p align="center">
+  <em>Built to explore the systems engineering behind modern vector databases.</em>
+</p>
 
 ---
 
