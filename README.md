@@ -22,6 +22,7 @@
 </p>
 
 ---
+---
 
 ## Overview
 
@@ -30,6 +31,14 @@ VECTOR is a C++20 vector search engine designed for storing, managing, and searc
 The project focuses on implementing the core components of a vector database from first principles, with an emphasis on performance, correctness, and understanding the underlying systems.
 
 The core engine is written in C++, with a Python interface for interacting with collections and importing vector data.
+
+## Documentation
+
+[**Read the VECTOR Documentation**](https://utkarsh-creates.github.io/Vector/)
+
+The documentation covers installation, getting started, core concepts, Python API, supported data formats, and VECTOR Studio.
+
+> **Documentation status:** The documentation website is currently an early, AI-assisted draft and has not yet undergone a complete manual review. Some sections may be incomplete or require corrections. It will be reviewed, refined, and expanded over time. Feedback and corrections are welcome!
 
 ## Current Features
 
@@ -106,11 +115,11 @@ print("VECTOR installed successfully!")
 
 ## VECTOR Studio
 
-[**Open VECTOR Studio**](https://vector-studio-psi.vercel.app/)
+\<a href="[https://vector-studio-psi.vercel.app/](https://vector-studio-psi.vercel.app/)" target="\_blank" rel="noopener noreferrer">
+&#x20; \<strong>Open VECTOR Studio ↗\</strong>
+\</a>
 
 VECTOR Studio is a web application built on top of the VECTOR Python library, providing a web-based interface for interacting with the engine.
-
-It connects the VECTOR library to a web interface through a **FastAPI backend**.
 
 ### Architecture
 
@@ -170,3 +179,8 @@ Feedback, bug reports, suggestions, and contributions are welcome!
 If you encounter an issue or have an idea for improving VECTOR, feel free to open a [GitHub Issue](https://github.com/Utkarsh-creates/Vector/issues) or submit a Pull Request.
 
 ---
+
+
+**Hi, this is Utkarsh. I know a lot of the documentation, README, and release notes are AI-generated, but as a student, it's hard to manage both coding and documentation, so please bear with any poor wording or other issues in the AI-generated parts of the project.**
+
+**Enjoy building with Vector.😊**
