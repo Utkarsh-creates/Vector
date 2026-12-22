@@ -1,0 +1,8 @@
+Raw F32 import
+==============
+
+The raw ``.f32`` importer reads contiguous little-endian float32 values.
+Because the format does not contain a header describing vector dimensions,
+the target collection's dimensionality is used to interpret the data.
+
+Python entry point: ``vector.import_f32``.

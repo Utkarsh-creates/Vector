@@ -177,3 +177,5 @@ Thumbs.db
 desktop.ini
 # Python examples
 /python/examples/
+# Sphinx documentation build output
+documentation/_build/
