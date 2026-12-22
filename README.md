@@ -1,7 +1,5 @@
 # VECTOR
 
-# VECTOR
-
 <p align="center">
   <img src="docs/vector-logo-light.svg" alt="VECTOR Logo" width="500"/>
 </p>
