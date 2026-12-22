@@ -1,25 +1,21 @@
 # VECTOR
 
-<p align="center">
-  <img src="docs/vector-logo-light.svg" alt="VECTOR Logo" width="500"/>
-</p>
+\<p align="center">   \<img src="docs/vector-logo-light.svg" alt="VECTOR Logo" width="500"/> \</p>
 
-<p align="center">
-  <strong>A high-performance vector search engine built from scratch in C++.</strong>
-</p>
+\<p align="center">   \<strong>A high-performance vector search engine built from scratch in C++.\</strong> \</p>
 
-<p align="center">
-  <em>Built to explore the systems engineering behind modern vector databases.</em>
-</p>
+\<p align="center">
+&#x20; \<em>Built to explore the systems engineering behind modern vector databases.\</em>
+\</p>
 
-<p align="center">
-  <a href="https://github.com/Utkarsh-creates/Vector/releases">
-    <img src="https://img.shields.io/badge/Release-v0.1.0-blue" alt="Latest Release"/>
-  </a>
-  <img src="https://img.shields.io/badge/C%2B%2B-20-blue" alt="C++20"/>
-  <img src="https://img.shields.io/badge/Python-3.13-yellow" alt="Python 3.13"/>
-  <img src="https://img.shields.io/badge/Platform-Windows%20x64-lightgrey" alt="Windows x64"/>
-</p>
+\<p align="center">
+&#x20; \<a href="[https://github.com/Utkarsh-creates/Vector/releases](https://github.com/Utkarsh-creates/Vector/releases)">
+&#x20;   \<img src="[https://img.shields.io/badge/Release-v0.1.0-blue](https://img.shields.io/badge/Release-v0.1.0-blue)" alt="Latest Release"/>
+&#x20; \</a>
+&#x20; \<img src="[https://img.shields.io/badge/C%2B%2B-20-blue](https://img.shields.io/badge/C%2B%2B-20-blue)" alt="C++20"/>
+&#x20; \<img src="[https://img.shields.io/badge/Python-3.13-yellow](https://img.shields.io/badge/Python-3.13-yellow)" alt="Python 3.13"/>
+&#x20; \<img src="[https://img.shields.io/badge/Platform-Windows%20x64-lightgrey](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey)" alt="Windows x64"/>
+\</p>
 
 ---
 
@@ -34,15 +30,11 @@ The core engine is written in C++, with a Python interface for interacting with 
 ## Current Features
 
 - **Vector Collections** — Create and manage collections of fixed-dimensional vectors.
-- **Vector Records** — Store vectors with unique identifiers.
+- **Vector Records** — Store and manage vectors using unique identifiers.
 - **Similarity Search** — Perform nearest-neighbour searches.
 - **Distance Metrics** — Cosine similarity and Euclidean distance.
 - **Python API** — Interact with the C++ engine through Python bindings built with pybind11.
-- **Data Import** — Import vector data from:
-  - CSV
-  - JSONL
-  - NumPy (`.npy`)
-  - Raw float32 (`.f32`)
+- **Data Import** — Import vector data from CSV, JSONL, NumPy (`.npy`), and raw float32 (`.f32`) files.
 - **Input Validation** — Validate dimensions, identifiers, and imported data.
 - **C++20 Core** — A native C++ implementation focused on efficient vector operations.
 
@@ -60,12 +52,12 @@ The core engine is written in C++, with a Python interface for interacting with 
 
 ### System Requirements
 
-| Requirement | Supported Version |
-|---|---|
-| Operating System | Windows 10/11, 64-bit |
-| Python | CPython 3.13, 64-bit |
-| NumPy | 1.24 or newer |
-| Installation | Dedicated Python virtual environment |
+| Requirement      | Supported Version                    |
+| ---------------- | ------------------------------------ |
+| Operating System | Windows 10/11, 64-bit                |
+| Python           | CPython 3.13, 64-bit                 |
+| NumPy            | 1.24 or newer                        |
+| Installation     | Dedicated Python virtual environment |
 
 **Important:** Install VECTOR inside a dedicated Python virtual environment. This isolates its dependencies and prevents conflicts with your system Python installation and other projects.
 
@@ -108,6 +100,27 @@ print("VECTOR installed successfully!")
 
 **Compatibility:** The v0.1.0 wheel is built specifically for Windows x64 and CPython 3.13. Other operating systems and Python versions are not supported by this release.
 
+## VECTOR Studio
+
+[**Open VECTOR Studio**](https://vector-studio-psi.vercel.app/)
+
+VECTOR Studio is a web application built on top of the VECTOR Python library, providing a web-based interface for interacting with the engine.
+
+It connects the VECTOR library to a web interface through a **FastAPI backend**.
+
+### Architecture
+
+- **Core Engine:** VECTOR C++ engine
+- **Python Integration:** VECTOR Python library
+- **Backend:** FastAPI
+- **Frontend:** Web application
+- **Frontend Hosting:** Vercel
+- **Backend Hosting:** Render (free tier)
+
+### Development
+
+VECTOR Studio was **vibe-coded**. AI tools were used extensively during its development, including the frontend and application integration.
+
 ## Testing
 
 VECTOR includes tests for its core functionality and data import pipelines.
@@ -140,7 +153,7 @@ AI assistance was used for these supporting components; however, the core C++ en
 
 ## Project Status
 
-<badge color="success">v0.1.0 — Initial Release</badge>
+**v0.1.0 — Initial Release**
 
 The first public release of VECTOR is available on GitHub. This release introduces the core engine, Python bindings, and four supported data import formats.
 
@@ -153,5 +166,3 @@ Feedback, bug reports, suggestions, and contributions are welcome!
 If you encounter an issue or have an idea for improving VECTOR, feel free to open a [GitHub Issue](https://github.com/Utkarsh-creates/Vector/issues) or submit a Pull Request.
 
 ---
-
-*VECTOR — Built from first principles.*
