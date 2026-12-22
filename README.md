@@ -1,21 +1,25 @@
 # VECTOR
 
-\<p align="center">   \<img src="docs/vector-logo-light.svg" alt="VECTOR Logo" width="500"/> \</p>
+<p align="center">
+  <img src="docs/vector-logo-light.svg" alt="VECTOR Logo" width="500"/>
+</p>
 
-\<p align="center">   \<strong>A high-performance vector search engine built from scratch in C++.\</strong> \</p>
+<p align="center">
+  <strong>A high-performance vector search engine built from scratch in C++.</strong>
+</p>
 
-\<p align="center">
-&#x20; \<em>Built to explore the systems engineering behind modern vector databases.\</em>
-\</p>
+<p align="center">
+  <em>Built to explore the systems engineering behind modern vector databases.</em>
+</p>
 
-\<p align="center">
-&#x20; \<a href="[https://github.com/Utkarsh-creates/Vector/releases](https://github.com/Utkarsh-creates/Vector/releases)">
-&#x20;   \<img src="[https://img.shields.io/badge/Release-v0.1.0-blue](https://img.shields.io/badge/Release-v0.1.0-blue)" alt="Latest Release"/>
-&#x20; \</a>
-&#x20; \<img src="[https://img.shields.io/badge/C%2B%2B-20-blue](https://img.shields.io/badge/C%2B%2B-20-blue)" alt="C++20"/>
-&#x20; \<img src="[https://img.shields.io/badge/Python-3.13-yellow](https://img.shields.io/badge/Python-3.13-yellow)" alt="Python 3.13"/>
-&#x20; \<img src="[https://img.shields.io/badge/Platform-Windows%20x64-lightgrey](https://img.shields.io/badge/Platform-Windows%20x64-lightgrey)" alt="Windows x64"/>
-\</p>
+<p align="center">
+  <a href="https://github.com/Utkarsh-creates/Vector/releases">
+    <img src="https://img.shields.io/badge/Release-v0.1.0-blue" alt="Latest Release"/>
+  </a>
+  <img src="https://img.shields.io/badge/C%2B%2B-20-blue" alt="C++20"/>
+  <img src="https://img.shields.io/badge/Python-3.13-yellow" alt="Python 3.13"/>
+  <img src="https://img.shields.io/badge/Platform-Windows%20x64-lightgrey" alt="Windows x64"/>
+</p>
 
 ---
 
