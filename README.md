@@ -115,9 +115,9 @@ print("VECTOR installed successfully!")
 
 ## VECTOR Studio
 
-\<a href="[https://vector-studio-psi.vercel.app/](https://vector-studio-psi.vercel.app/)" target="\_blank" rel="noopener noreferrer">
-&#x20; \<strong>Open VECTOR Studio ↗\</strong>
-\</a>
+<a href="[https://vector-studio-psi.vercel.app/](https://vector-studio-psi.vercel.app/)" target="\_blank" rel="noopener noreferrer">
+&#x20;<strong>Open VECTOR Studio ↗</strong>
+</a>
 
 VECTOR Studio is a web application built on top of the VECTOR Python library, providing a web-based interface for interacting with the engine.
 
